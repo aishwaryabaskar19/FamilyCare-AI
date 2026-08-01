@@ -1,0 +1,6 @@
+com\familyai\service\AiService.class
+com\familyai\FamilyAiApplication.class
+com\familyai\service\AiService$2.class
+com\familyai\controller\AiController.class
+com\familyai\model\ChatRequest.class
+com\familyai\service\AiService$1.class

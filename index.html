@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harmony AI: Smart Family Hub</title>
+
+    <style>
+        /* ===== FONT (ChatGPT-like) ===== */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* ===== HARMONY AI THEME (Black & Teal) ===== */
+        :root {
+            --bg: #000000;
+            --panel: #0a0a0a;
+            --card: #121212;
+            --text: #ffffff;
+            --muted: #888888;
+            /* TEAL / CYAN - High Contrast Premium Look */
+            --accent1: #14b8a6;
+            /* Teal 500 */
+            --accent2: #2dd4bf;
+            /* Teal 400 */
+            --border: rgba(20, 184, 166, 0.4);
+            --danger: #ef4444;
+        }
+
+        body.light {
+            /* Minimalist Light Mode */
+            --bg: #ffffff;
+            --panel: #f8fafc;
+            --card: #f1f5f9;
+            --text: #0f172a;
+            --muted: #64748b;
+            --accent1: #0d9488;
+            --accent2: #5eead4;
+        }
+
+        /* ===== RESET ===== */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 260px;
+            padding: 22px;
+            background: linear-gradient(180deg, #1a1a1a, #121212);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h2 {
+            background: linear-gradient(90deg, var(--accent1), var(--accent2));
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 26px;
+            font-size: 22px;
+            padding-left: 10px;
+        }
+
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-item {
+            padding: 14px;
+            border-radius: 12px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: var(--card);
+            color: var(--accent1);
+        }
+
+        /* ===== MAIN ===== */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* ===== TOP BAR ===== */
+        .topbar {
+            height: 70px;
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .broadcast-btn {
+            background: var(--accent1);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.7);
+            }
+
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(20, 184, 166, 0);
+            }
+
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(20, 184, 166, 0);
+            }
+        }
+
+        /* ===== CONTENT VIEWS ===== */
+        .content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .view-section {
+            display: none;
+            flex: 1;
+            height: 100%;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        .view-section.active {
+            display: flex;
+            flex-direction: column;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== CHAT VIEW ===== */
+        #view-chat {
+            flex-direction: row;
+            padding: 0;
+        }
+
+        .chat-area {
+            flex: 2;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            height: 100%;
+            position: relative;
+        }
+
+        .msg {
+            max-width: 75%;
+            padding: 16px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .ai {
+            background: linear-gradient(135deg, var(--accent1), var(--accent2));
+            color: #111;
+            font-weight: 500;
+        }
+
+        .user {
+            align-self: flex-end;
+            background: var(--card);
+            border: 1px solid var(--border);
+        }
+
+        .typing {
+            font-size: 13px;
+            color: var(--muted);
+            font-style: italic;
+        }
+
+        .input-container {
+            margin-top: auto;
+            display: flex;
+            gap: 12px;
+            padding-bottom: 20px;
+        }
+
+        textarea {
+            flex: 1;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            color: var(--text);
+            resize: none;
+            font-family: inherit;
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, var(--accent1), var(--accent2));
+            border: none;
+            padding: 0 24px;
+            border-radius: 16px;
+            color: #111;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .info-panel {
+            width: 340px;
+            padding: 24px;
+            background: var(--panel);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .card h4 {
+            margin: 0 0 12px;
+            color: var(--accent1);
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ===== PROFILES VIEW ===== */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .profile-card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--accent1);
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        .add-form {
+            background: var(--panel);
+            padding: 20px;
+            border-radius: 16px;
+            max-width: 400px;
+            margin-top: 30px;
+            border: 1px solid var(--border);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: white;
+            border-radius: 8px;
+        }
+
+        /* ===== ELDER CARE ===== */
+        #view-elder {
+            text-align: center;
+        }
+
+        .big-btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            max-width: 800px;
+            margin: 40px auto;
+        }
+
+        .big-btn {
+            padding: 60px;
+            font-size: 32px;
+            border-radius: 30px;
+            border: none;
+            background: var(--card);
+            color: var(--text);
+            cursor: pointer;
+            transition: 0.2s;
+            border: 2px solid var(--border);
+        }
+
+        .big-btn:hover {
+            transform: scale(1.05);
+            background: var(--accent1);
+            color: #000;
+        }
+
+        .sos-btn {
+            background: #ef4444 !important;
+            color: white !important;
+            font-weight: 900;
+            grid-column: span 2;
+        }
+
+        .medicine-table {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            border-collapse: collapse;
+            margin-top: 30px;
+        }
+
+        .medicine-table th,
+        .medicine-table td {
+            padding: 15px;
+            border: 1px solid var(--border);
+            text-align: left;
+            color: var(--text);
+        }
+
+        .medicine-table th {
+            background: var(--card);
+            color: var(--accent1);
+        }
+
+        /* ===== KIDS ZONE ===== */
+        #view-kids {
+            background: #0f172a;
+            border-left: 10px solid var(--accent1);
+        }
+
+        .kids-header {
+            font-family: "Comic Sans MS", cursive;
+            color: var(--accent2);
+            font-size: 40px;
+            text-align: center;
+            margin-bottom: 40px;
+            width: 100%;
+        }
+
+        .kid-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+
+        .kid-btn:hover {
+            transform: scale(1.05);
+        }
+
+
+
+        /* ===== EMERGENCY VIEW ===== */
+        #view-emergency {
+            text-align: center;
+        }
+
+        /* ===== ALERT MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--card);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            border: 2px solid var(--danger);
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 0 50px rgba(239, 68, 68, 0.5);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h2>Harmony AI</h2>
+        <div class="nav">
+            <div class="nav-item active" onclick="showView('chat', this)">🤖 AI Chat</div>
+            <div class="nav-item" onclick="showView('profiles', this)">👨‍👩‍👧 Profiles</div>
+            <div class="nav-item" onclick="showView('elder', this)">👵 Elder Mode</div>
+            <div class="nav-item" onclick="showView('kids', this)">🧒 Kids Zone</div>
+            <div class="nav-item" onclick="showView('wellness', this)">💪 Wellness</div>
+            <div class="nav-item" onclick="showView('sync', this)">🔗 Sync & Connect</div>
+            <div class="nav-item" onclick="showView('emergency', this)">🚨 Emergency</div>
+        </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+        <!-- TOPBAR -->
+        <div class="topbar">
+            <div class="top-info" style="display:flex; align-items:center; gap:20px;">
+                <div style="display:flex; flex-direction:column;">
+                    <strong>Harmony AI: Smart Family Hub</strong>
+                    <span id="clock" class="clock">00:00:00</span>
+                </div>
+                <!-- NEW: VOICE VISUALIZER -->
+                <canvas id="visualizer" width="150" height="40"
+                    style="background:rgba(20,184,166,0.05); border-radius:10px;"></canvas>
+            </div>
+            <div class="top-actions">
+                <button onclick="toggleDiag()"
+                    style="background:none; border:1px solid #333; color:var(--muted); padding:5px 10px; border-radius:10px; font-size:10px; cursor:pointer;">DIAGNOSTICS</button>
+
+                <!-- NEW: SILENT MODE TOGGLE -->
+                <div id="silentModeContainer"
+                    style="display:flex; align-items:center; gap:8px; background:rgba(233,69,96,0.1); padding:5px 15px; border-radius:30px; border:1px solid var(--border);">
+                    <span id="silentLabel" style="font-size:12px; font-weight:bold;">🔊 AUDIO ON</span>
+                    <label class="switch">
+                        <input type="checkbox" id="silentModeToggle" onchange="toggleSilentMode()">
+                        <span class="slider round" style="background-color: #555;"></span>
+                    </label>
+                </div>
+
+                <div id="kidsModeContainer"
+                    style="display:flex; align-items:center; gap:10px; background:rgba(20,184,166,0.1); padding:5px 15px; border-radius:30px; border:1px solid var(--border);">
+                    <span style="font-size:12px; font-weight:bold;">🧒 KIDS MODE</span>
+                    <label class="switch">
+                        <input type="checkbox" id="kidsModeToggle" onchange="toggleKidsMode()">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <button class="broadcast-btn" id="emergencyBtn" onclick="triggerAlert()">📢 ALERT FAMILY</button>
+                <div style="cursor:pointer" onclick="document.body.classList.toggle('light')">🌗 Theme</div>
+            </div>
+        </div>
+
+        <!-- DIAGNOSTICS OVERLAY -->
+        <div id="diagOverlay"
+            style="display:none; position:fixed; right:20px; top:80px; width:250px; background:rgba(0,0,0,0.9); border:1px solid var(--accent1); padding:15px; border-radius:12px; font-family:monospace; font-size:11px; z-index:100; color:var(--accent2); box-shadow:0 0 20px rgba(0,0,0,0.5);">
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                <span>Harmony_System_State</span>
+                <span onclick="toggleDiag()" style="cursor:pointer">[X]</span>
+            </div>
+            <pre id="diagContent">Loading diagnostic logs...</pre>
+        </div>
+
+        <!-- STYLES FOR TOGGLE -->
+        <style>
+            .switch {
+                position: relative;
+                display: inline-block;
+                width: 40px;
+                height: 20px;
+            }
+
+            .switch input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+            .slider {
+                position: absolute;
+                cursor: pointer;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background-color: #333;
+                transition: .4s;
+                border-radius: 34px;
+            }
+
+            .slider:before {
+                position: absolute;
+                content: "";
+                height: 14px;
+                width: 14px;
+                left: 3px;
+                bottom: 3px;
+                background-color: white;
+                transition: .4s;
+                border-radius: 50%;
+            }
+
+            input:checked+.slider {
+                background-color: var(--accent1);
+            }
+
+            input:checked+.slider:before {
+                transform: translateX(20px);
+            }
+        </style>
+
+        <!-- CONTENT -->
+        <div class="content">
+
+            <!-- 1. CHAT VIEW -->
+            <div id="view-chat" class="view-section active">
+                <div class="chat-area">
+                    <div style="text-align:center; margin-bottom:10px;">
+                        <span id="activeModeLabel"
+                            style="background:linear-gradient(90deg, var(--accent1), var(--accent2)); color:#000; padding:4px 12px; border-radius:12px; font-size:12px; font-weight:bold; letter-spacing:1px; text-transform:uppercase;">
+                            Active Mode: Family Assistant
+                        </span>
+                    </div>
+                    <div class="msg ai">Hello! I'm Harmony. 🤖 System update complete. <br>Persona Adaptive Engine:
+                        **ENABLED**.<br>Voice Visualizer: **SYNCED**.<br>Admin Controls: **DAD ONLY**.</div>
+                    <div class="typing" style="display:none">Harmony AI is thinking...</div>
+                    <div class="input-container">
+                        <textarea id="chatInput" rows="1" placeholder="Type 'Add task...' or 'Remind me...'"></textarea>
+                        <button class="send-btn" id="sendBtn">➤</button>
+                    </div>
+                </div>
+
+                <div class="info-panel">
+                    <!-- NEW: PROACTIVE INSIGHTS -->
+                    <div class="card"
+                        style="background:linear-gradient(135deg, #121212, #0a1f1d); border:1px solid var(--accent1);">
+                        <h4 style="display:flex; align-items:center; gap:8px;">🧠 AI Insights <span
+                                style="background:var(--accent1); color:black; font-size:9px; padding:2px 4px; border-radius:4px;">PROACTIVE</span>
+                        </h4>
+                        <p id="insightsBox" style="font-size:13px; color:var(--text); line-height:1.4;">Waiting for
+                            context...</p>
+                        <button class="kid-btn"
+                            style="background:rgba(20,184,166,0.2); color:white; border:1px solid var(--accent1); font-size:11px; margin-top:10px;"
+                            onclick="refreshInsights()">Analyze Context</button>
+                    </div>
+
+                    <div class="card">
+                        <h4>🌤️ Live Weather</h4>
+                        <div id="weatherWidget">
+                            <p style="font-size: 24px; font-weight: bold;">24°C Sunny</p>
+                        </div>
+                        <button class="kid-btn" style="background:var(--accent2); color:black"
+                            onclick="askAI('weather', true)">Refresh</button>
+                    </div>
+
+                    <!-- NEW: MOOD TRACKER -->
+                    <div class="card">
+                        <h4>😊 Family Mood</h4>
+                        <select id="moodSelect" onchange="updateMood()"
+                            style="width:100%; padding:8px; background:var(--bg); color:white; border:1px solid var(--border); border-radius:8px;">
+                            <option>Happy 😊</option>
+                            <option>Stressed 😫</option>
+                            <option>Relaxed 😌</option>
+                            <option>Energetic ⚡</option>
+                        </select>
+                        <p id="currentMood" style="margin-top:10px; font-size:12px; color:var(--accent1);">Current Vibe:
+                            Happy 😊</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. PROFILES VIEW -->
+            <div id="view-profiles" class="view-section">
+                <h1 style="color:var(--accent1)">Family Profiles</h1>
+                <div class="profile-grid" id="profileGrid"></div>
+                <div class="add-form">
+                    <h3>Add New Member</h3>
+                    <input type="text" id="newName" placeholder="Name" class="form-input">
+                    <input type="text" id="newRole" placeholder="Role" class="form-input">
+                    <button class="broadcast-btn" style="width:100%" onclick="addMember()">+ Add Member</button>
+                </div>
+            </div>
+
+            <!-- 3. ELDER MODE -->
+            <div id="view-elder" class="view-section">
+                <h1 style="font-size: 40px; margin-top: 20px;">Elder Care Mode</h1>
+
+                <!-- NEW: MEDICINE TABLE -->
+                <table class="medicine-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Medicine</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>🌅 Morning</td>
+                            <td>Heart Pill</td>
+                            <td>✅ Taken</td>
+                        </tr>
+                        <tr>
+                            <td>☀️ Afternoon</td>
+                            <td>Blood Pressure</td>
+                            <td>❌ Pending</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="big-btn-grid">
+                    <button class="big-btn" onclick="askAI('medicine')">💊<br>My Meds</button>
+                    <button class="big-btn sos-btn" onclick="triggerAlert()">🆘 EMERGENCY SOS</button>
+                </div>
+            </div>
+
+            <!-- 4. KIDS ZONE -->
+            <div id="view-kids" class="view-section">
+                <h1 class="kids-header">🎈 Kids Harmony Zone 🎈</h1>
+                <div style="display:flex; flex-direction:column; gap:20px; align-items:center;">
+                    <div class="card" id="storyBook"
+                        style="background:#0f3460; width:100%; max-width:800px; display:none;">
+                        <h2 id="storyTitle">📖 Story Title</h2>
+                        <p id="storyContent" style="font-size:18px; line-height:1.8; text-align:left;"></p>
+                        <button class="kid-btn" style="background:#333; width:auto;"
+                            onclick="document.getElementById('storyBook').style.display='none'">Close Book</button>
+                    </div>
+                    <div style="display:flex; gap:20px; flex-wrap:wrap; justify-content:center;">
+                        <div class="card" style="background:#16213e; border:none; width:300px; text-align:center;">
+                            <h2>📚 Story Time</h2>
+                            <button class="kid-btn" style="background:#e94560" onclick="readLongStory()">Tell a Long
+                                Story</button>
+                            <button class="kid-btn" style="background:#e94560; opacity:0.7; margin-top:5px;"
+                                onclick="askAI('story')">Short Tale</button>
+                        </div>
+                        <div class="card" style="background:#533483; border:none; width:300px; text-align:center;">
+                            <h2>🧮 Math Fun</h2>
+                            <button class="kid-btn" style="background:#2dd4bf; color:black;" onclick="askAI('math')">Fun
+                                Problem</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. WELLNESS VIEW (EXPANDED) -->
+            <div id="view-wellness" class="view-section">
+                <h1 style="color:var(--accent1)">🌱 Global Family Wellness</h1>
+                <div class="profile-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+                    <!-- Physical Wellness -->
+                    <div class="card">
+                        <h4>🏃 Physical Activity</h4>
+                        <div style="margin-top:15px;">
+                            <p style="font-size:12px; color:var(--muted)">Family Daily Steps</p>
+                            <p style="font-size:24px; font-weight:bold;">12,430 / 20k</p>
+                            <div style="background:#333; height:8px; border-radius:4px; margin-top:5px;">
+                                <div style="background:var(--accent1); width:60%; height:100%; border-radius:4px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Water Intake -->
+                    <div class="card">
+                        <h4>💧 Hydration Tracker</h4>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:15px;">
+                            <div>
+                                <p style="font-size:24px; font-weight:bold;">1.8L</p>
+                                <p style="font-size:12px; color:var(--muted)">Today's Intake</p>
+                            </div>
+                            <button class="kid-btn"
+                                style="width:auto; padding:5px 15px; background:var(--accent2); color:black;"
+                                onclick="showToast('💧 Added 250ml water!')">+ Add</button>
+                        </div>
+                    </div>
+
+                    <!-- Sleep Quality -->
+                    <div class="card">
+                        <h4>😴 Sleep Monitor</h4>
+                        <div style="margin-top:15px;">
+                            <p style="font-size:12px; color:var(--muted)">Avg. Sleep Last Night</p>
+                            <p style="font-size:24px; font-weight:bold; color:var(--accent2);">7h 20m</p>
+                            <p style="font-size:11px; color:#2dd4bf; margin-top:5px;">✅ Optimal Recovery</p>
+                        </div>
+                    </div>
+
+                    <!-- Mindfulness -->
+                    <div class="card" style="background:rgba(83, 52, 131, 0.2); border:1px solid #533483;">
+                        <h4>🧘 Mindful Moment</h4>
+                        <p style="font-size:13px; margin: 10px 0;">Take 2 minutes for deep breathing.</p>
+                        <button class="kid-btn" style="background:#533483;" onclick="startBreathe()">Start
+                            Exercise</button>
+                    </div>
+                </div>
+
+                <!-- Wellness Insights -->
+                <div class="card" style="margin-top:20px; border:1px dashed var(--accent1);">
+                    <h4>🩺 AI Health Analysis</h4>
+                    <p id="healthAnalysisText">"Everyone is showing steady hydration levels. Bella might need more
+                        evening sleep based on heart rate trends."</p>
+                </div>
+            </div>
+
+            <!-- 6. SYNC & CONNECT VIEW -->
+            <div id="view-sync" class="view-section">
+                <h1 style="color:var(--accent1)">🔗 Family Sync Hub</h1>
+                <div class="profile-grid" style="grid-template-columns: 1fr 1fr; gap:30px;">
+                    <!-- Left: Sync -->
+                    <div class="card" style="border:2px dashed var(--accent1); text-align:center;">
+                        <h2>🏠 Family Sync</h2>
+                        <h1 style="font-size:32px; color:white;">FAM-2025</h1>
+                        <p id="syncStatus" style="font-weight:bold; height:20px; margin:10px 0;"></p>
+                        <input type="text" id="syncInput" placeholder="Enter Member Code"
+                            style="padding:10px; width:80%; border-radius:20px; border:none; text-align:center; margin-bottom:10px;">
+                        <button onclick="verifySync()"
+                            style="padding:10px 20px; border-radius:20px; border:none; background:var(--accent2); color:white; font-weight:bold; cursor:pointer; width:80%;">Verify
+                            & Join</button>
+                    </div>
+                    <!-- Right: Add Member -->
+                    <div class="card">
+                        <h2>➕ Add Member</h2>
+                        <p style="color:var(--muted); margin-bottom:15px;">Register a new family member or staff.</p>
+                        <input type="text" id="newMemberName" placeholder="Full Name" class="form-input">
+                        <input type="text" id="newMemberRole" placeholder="Role (e.g. Daughter, Staff)"
+                            class="form-input">
+                        <button onclick="registerNewMember()"
+                            style="padding:10px 20px; border-radius:20px; border:none; background:var(--accent1); color:white; font-weight:bold; cursor:pointer; width:100%;">Add
+                            to Family</button>
+                        <p id="addStatus" style="margin-top:10px; font-size:12px;"></p>
+                    </div>
+                </div>
+
+                <div style="margin-top:30px;">
+                    <h3>👤 Live Directory</h3>
+                    <div class="profile-grid" id="syncDirectory"></div>
+                </div>
+            </div>
+
+            <!-- 7. EMERGENCY VIEW -->
+            <div id="view-emergency" class="view-section">
+                <h1 style="color:var(--danger); font-size:40px; text-align:center;">🚨 EMERGENCY HUB</h1>
+                <button class="big-btn sos-btn" style="max-width:500px; margin: 40px auto; display:block;"
+                    onclick="triggerAlert()">BROADCAST EMERGENCY</button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ALERT OVERLAY -->
+    <div id="alertModal" class="modal">
+        <div class="modal-content">
+            <h1 style="color:red; font-size:50px;">⚠ ALERT ⚠</h1>
+            <p style="font-size:20px;">Emergency Broadcast Initiated.</p>
+            <p>Calling required person...</p>
+            <button class="broadcast-btn" style="background:#333; margin-top:20px;"
+                onclick="closeAlert()">Dismiss</button>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION TOAST -->
+    <div id="toast"
+        style="display:none; position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:var(--accent1); color:black; padding:15px 30px; border-radius:30px; font-weight:bold; box-shadow:0 10px 30px rgba(0,0,0,0.5); z-index:9999; animation: slideUp 0.5s;">
+    </div>
+
+    <script>
+        // === ADVANCED DEMO FEATURES ===
+
+        // 1. Silent Mode Toggle
+        let isSilent = false;
+        function toggleSilentMode() {
+            isSilent = document.getElementById('silentModeToggle').checked;
+            const label = document.getElementById('silentLabel');
+            label.innerText = isSilent ? "🔇 SILENT ON" : "🔊 AUDIO ON";
+            label.parentElement.style.background = isSilent ? "rgba(233,69,96,0.3)" : "rgba(233,69,96,0.1)";
+            showToast(isSilent ? "Muted: Harmony will stay quiet." : "Unmuted: Voice synthesis active.");
+            if (isSilent) window.speechSynthesis.cancel();
+        }
+
+        // 2. Mindfulness Breathing
+        function startBreathe() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerText = "Breathe In...";
+            btn.style.background = "#2dd4bf";
+            speakText("Breathe in slowly.");
+
+            setTimeout(() => {
+                btn.innerText = "Hold...";
+                btn.style.background = "var(--accent1)";
+                setTimeout(() => {
+                    btn.innerText = "Breathe Out...";
+                    btn.style.background = "#e94560";
+                    speakText("Exhale and relax.");
+                    setTimeout(() => {
+                        btn.innerText = "Exercise Complete";
+                        btn.disabled = false;
+                        setTimeout(() => btn.innerText = "Start Exercise", 2000);
+                    }, 4000);
+                }, 4000);
+            }, 4000);
+        }
+
+        // 3. Voice Visualizer
+        const canvas = document.getElementById('visualizer');
+        const ctx = canvas.getContext('2d');
+        let visualizerActive = false;
+
+        function drawVisualizer() {
+            if (!visualizerActive || isSilent) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                return;
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#2dd4bf";
+            for (let i = 0; i < 15; i++) {
+                const h = Math.random() * 30;
+                ctx.fillRect(i * 10 + 2, 20 - h / 2, 6, h);
+            }
+            requestAnimationFrame(drawVisualizer);
+        }
+
+        function toggleVisualizer(on) {
+            visualizerActive = on;
+            if (on && !isSilent) drawVisualizer();
+        }
+
+        // 4. Voice Enhancement (RESPECTS SILENT MODE)
+        function speakText(text) {
+            if (isSilent) return; // Silent mode check
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text.replace(/[*#]/g, ''));
+                utter.rate = 0.95;
+
+                utter.onstart = () => toggleVisualizer(true);
+                utter.onend = () => toggleVisualizer(false);
+
+                window.speechSynthesis.speak(utter);
+            }
+        }
+
+        // 5. Proactive Insights
+        async function refreshInsights() {
+            const insight = await askAI("get_insights", true);
+            document.getElementById('insightsBox').innerHTML = insight.replace("**", "<strong>").replace("**", "</strong>");
+        }
+        setInterval(refreshInsights, 60000); // Refresh every minute
+        refreshInsights();
+
+        // 6. Diagnostics Panel
+        async function toggleDiag() {
+            const diag = document.getElementById('diagOverlay');
+            if (diag.style.display === 'none') {
+                diag.style.display = 'block';
+                const content = await askAI("get_diag", true);
+                document.getElementById('diagContent').innerText = content;
+            } else {
+                diag.style.display = 'none';
+            }
+        }
+
+        // === SPA NAVIGATION ===
+        function showView(viewId, navEl) {
+            if (document.getElementById('kidsModeToggle').checked && viewId !== 'kids') {
+                showToast("🔒 Kids Mode Active: Precaution Restricted");
+                return;
+            }
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById('view-' + viewId).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            if (navEl) navEl.classList.add('active');
+            if (viewId === 'sync') renderSyncDirectory();
+        }
+
+        // === MEMBER MANAGEMENT ===
+        let members = [
+            { name: "Mom", role: "Admin", status: "Online" },
+            { name: "Dad", role: "Parent", status: "Work" },
+            { name: "Grandma", role: "Elder", status: "Bedroom" },
+            { name: "Grandpa", role: "Elder", status: "Garden" },
+            { name: "Alice", role: "Kid", status: "School" },
+            { name: "Bella", role: "Kid", status: "Park" },
+            { name: "John", role: "Staff", status: "Market" },
+            { name: "Mary", role: "Staff", status: "Home" }
+        ];
+
+        function renderProfiles() {
+            const grid = document.getElementById('profileGrid');
+            grid.innerHTML = "";
+            members.forEach(m => {
+                const init = m.name[0];
+                grid.innerHTML += `
+                    <div class="profile-card">
+                        <div class="avatar">${init}</div>
+                        <h3>${m.name}</h3>
+                        <p style="color:var(--muted)">${m.role}</p>
+                        <p style="color:var(--accent1); font-size:12px;">● ${m.status}</p>
+                    </div>
+                `;
+            });
+        }
+
+        function addMember() {
+            const name = document.getElementById('newName').value;
+            const role = document.getElementById('newRole').value;
+            if (name && role) {
+                members.push({ name, role, status: "Offline" });
+                renderProfiles();
+                document.getElementById('newName').value = "";
+                document.getElementById('newRole').value = "";
+                alert("Member added successfully!");
+            }
+        }
+
+        // === KIDS MODE SAFETY ===
+        function toggleKidsMode() {
+            const active = document.getElementById('kidsModeToggle').checked;
+            const sidebar = document.querySelector('.sidebar');
+            const navItems = document.querySelectorAll('.nav-item');
+            const emergencyBtn = document.getElementById('emergencyBtn');
+            const modeLabel = document.getElementById('activeModeLabel');
+
+            if (active) {
+                showView('kids');
+                navItems.forEach(item => {
+                    if (!item.innerText.includes("Kids")) item.style.opacity = "0.3";
+                });
+                emergencyBtn.style.display = "none";
+                modeLabel.innerText = "Active Mode: Kids Safe Zone 🛡️";
+                modeLabel.style.background = "var(--accent2)";
+                showToast("Kids Mode Enabled: Safety Precautions Active");
+            } else {
+                navItems.forEach(item => item.style.opacity = "1");
+                emergencyBtn.style.display = "block";
+                modeLabel.innerText = "Active Mode: Family Assistant";
+                modeLabel.style.background = "linear-gradient(90deg, var(--accent1), var(--accent2))";
+                showToast("Kids Mode Disabled: Full Access Restored");
+            }
+        }
+
+        // === PERIODIC ALERTS (2 MINS) ===
+        let alertToggle = false;
+        async function runPeriodicAlerts() {
+            alertToggle = !alertToggle;
+            let message = "";
+            if (alertToggle) {
+                message = "⏰ Kids Study Reminder: Alice, it's time to focus on your lessons! 📚";
+            } else {
+                message = "💊 Elder Health Alert: Grandpa, please remember to take your afternoon medicine. 🩺";
+            }
+            showToast(message);
+            speakText(message);
+        }
+        setInterval(runPeriodicAlerts, 120000); // 2 Minutes
+
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.innerText = text;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 5000);
+        }
+
+        // === CHAT & AI LOGIC ===
+        const chatContainer = document.querySelector('.chat-area');
+        const inputField = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const typingIndicator = document.querySelector('.typing');
+
+        // === AI LOGIC & QUIET MODE ===
+        async function askAI(command, isQuiet = false) {
+            if (!isQuiet) {
+                appendMessage(command, false);
+                typingIndicator.style.display = 'block';
+            }
+            try {
+                const response = await fetch('http://localhost:8080/api/ai/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: command })
+                });
+                if (response.ok) {
+                    const reply = await response.text();
+                    if (!isQuiet) {
+                        appendMessage(reply, true);
+                        speakText(reply);
+                    }
+
+                    // UI Context Updates
+                    if (command === 'quote') document.getElementById('quoteBox').innerText = reply.replace("💡 Wisdom: ", "");
+                    if (command === 'weather') document.getElementById('weatherWidget').innerHTML = `<p style="font-size: 24px; font-weight: bold;">${reply.replace("🌤️ Weather Report: ", "")}</p>`;
+                    return reply;
+                }
+            } catch (e) {
+                if (!isQuiet) appendMessage("⚠️ Error connecting to Harmony AI.", true);
+            } finally {
+                typingIndicator.style.display = 'none';
+            }
+        }
+
+        async function readLongStory() {
+            const story = await askAI("long story", true);
+            const book = document.getElementById('storyBook');
+            const content = document.getElementById('storyContent');
+            content.innerText = story.replace("📖 **", "").replace("**", "");
+            book.style.display = 'block';
+            book.scrollIntoView({ behavior: 'smooth' });
+            speakText(story);
+        }
+
+        async function verifySync() {
+            const code = document.getElementById('syncInput').value;
+            const status = document.getElementById('syncStatus');
+            status.innerText = "Verifying...";
+            const reply = await askAI("Sync Code: " + code, true);
+            if (reply.includes("Verified")) {
+                status.style.color = "lime";
+                status.innerText = "✅ IDENTITY VERIFIED";
+                showToast("Connected: Welcome back!");
+            } else {
+                status.style.color = "red";
+                status.innerText = "❌ INVALID CODE";
+            }
+        }
+
+        async function registerNewMember() {
+            const name = document.getElementById('newMemberName').value;
+            const role = document.getElementById('newMemberRole').value;
+            const status = document.getElementById('addStatus');
+            if (!name || !role) { status.innerText = "Please fill both fields."; return; }
+            status.innerText = "Adding...";
+            const reply = await askAI("Add member " + name + " as " + role, true);
+            status.innerText = "✅ " + name + " added to Family.";
+            members.push({ name, role: role, status: "Offline" });
+            renderProfiles();
+            renderSyncDirectory();
+            document.getElementById('newMemberName').value = "";
+            document.getElementById('newMemberRole').value = "";
+        }
+
+        function appendMessage(text, isAi) {
+            const div = document.createElement('div');
+            div.classList.add('msg', isAi ? 'ai' : 'user');
+            div.textContent = text;
+            chatContainer.insertBefore(div, typingIndicator);
+            typingIndicator.scrollIntoView({ behavior: "smooth" });
+        }
+
+        async function sendMessage() {
+            const text = inputField.value.trim();
+            if (!text) return;
+            askAI(text);
+            inputField.value = '';
+        }
+
+        // === NEW FEATURES ===
+        function updateMood() {
+            const mood = document.getElementById('moodSelect').value;
+            document.getElementById('currentMood').innerText = "Current Vibe: " + mood;
+        }
+
+        // === SYNC DIRECTORY ===
+        function renderSyncDirectory() {
+            const dir = document.getElementById('syncDirectory');
+            dir.innerHTML = "";
+            members.forEach(m => {
+                dir.innerHTML += `<div class="profile-card"><h3>${m.name}</h3><p style="color:var(--muted)">${m.role}</p><span style="color:var(--accent1)">● ${m.status}</span></div>`;
+            });
+        }
+
+        // === CLOCK & INITS ===
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString() + " | " + now.toLocaleDateString();
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function triggerAlert() {
+            document.getElementById('alertModal').style.display = 'flex';
+            speakText("Emergency alert broad-casted. Help is on the way.");
+        }
+
+        function closeAlert() { document.getElementById('alertModal').style.display = 'none'; }
+
+        // Init
+        renderProfiles();
+        if (document.getElementById('sendBtn')) document.getElementById('sendBtn').addEventListener('click', sendMessage);
+        document.getElementById('chatInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+        });
+    </script>
+</body>
+
+</html>
